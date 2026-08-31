@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>For My Bestie</title>
+  <style>
+    :root {
+      --purple-bg: #8a73b9;
+      --yellow-star: #ffe36d;
+      --btn-purple: #6a4c93;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #050508;
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Georgia', serif;
+    }
+
+    /* --- MUSIC CONTROL BUTTON --- */
+    .music-btn {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      color: #fff;
+      padding: 10px 15px;
+      border-radius: 30px;
+      cursor: pointer;
+      backdrop-filter: blur(5px);
+      font-size: 0.9rem;
+      transition: background 0.3s, transform 0.2s;
+    }
+
+    .music-btn:hover {
+      background: rgba(255, 255, 255, 0.4);
+      transform: scale(1.05);
+    }
+
+    /* --- STAR BACKGROUND --- */
+    .stars-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+      transition: opacity 1.5s ease;
+    }
+
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle linear infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+
+    /* --- PART 1: QUOTES --- */
+    .part1-container {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      text-align: center;
+      transition: opacity 1s ease;
+    }
+
+    .quote-line {
+      position: absolute;
+      color: #ffffff;
+      font-size: 2.2rem;
+      font-weight: 300;
+      letter-spacing: 1.5px;
+      line-height: 1.6;
+      max-width: 850px;
+      opacity: 0;
+      text-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+    }
+
+    .line-1 {
+      animation: fadeInOut 4s ease-in-out 0.5s forwards;
+    }
+
+    .line-2 {
+      animation: fadeIn 3.5s ease-in-out 4.8s forwards;
+    }
+
+    @keyframes fadeInOut {
+      0% { opacity: 0; transform: translateY(15px); }
+      25%, 75% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-15px); }
+    }
+
+    @keyframes fadeIn {
+      0% { opacity: 0; transform: translateY(15px); }
+      40%, 100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .next-slide-btn {
+      position: absolute;
+      bottom: 50px;
+      opacity: 0;
+      animation: fadeInBtn 2s ease-in-out 10s forwards;
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      padding: 12px 30px;
+      font-size: 1.1rem;
+      border-radius: 30px;
+      cursor: pointer;
+      backdrop-filter: blur(5px);
+      transition: background 0.3s, transform 0.2s;
+    }
+
+    .next-slide-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: scale(1.05);
+    }
+
+    @keyframes fadeInBtn {
+      to { opacity: 1; }
+    }
+
+    /* --- 3 2 1 CANDLE COUNTDOWN ANIMATION --- */
+    .candle-countdown {
+      position: absolute;
+      bottom: 110px;
+      font-size: 1.5rem;
+      color: #ffe36d;
+      font-weight: bold;
+      text-shadow: 0 0 10px rgba(255,227,109,0.5);
+    }
+
+    .candle-countdown span {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      opacity: 0;
+    }
+
+    .count-3 { animation: countAnim 1s ease-in-out 6.5s forwards; }
+    .count-2 { animation: countAnim 1s ease-in-out 7.5s forwards; }
+    .count-1 { animation: countAnim 1.5s ease-in-out 8.5s forwards; }
+
+    @keyframes countAnim {
+      0% { opacity: 0; transform: translateX(-50%) scale(0.8); }
+      30%, 70% { opacity: 1; transform: translateX(-50%) scale(1.1); }
+      100% { opacity: 0; transform: translateX(-50%) scale(1); }
+    }
+
+    /* --- PART 2: INTERACTIVE SLIDE --- */
+    .part2-container {
+      display: none;
+      opacity: 0;
+      z-index: 20;
+      width: 100%;
+      min-height: 100vh;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      font-family: 'Comic Sans MS', 'Chalkboard SE', 'Segoe UI', cursive, sans-serif;
+      transition: opacity 1s ease;
+    }
+
+    .card-window {
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+      width: 100%;
+      max-width: 500px;
+      padding: 30px;
+      text-align: center;
+      position: relative;
+      border: 4px solid #fff;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .part2-container h2 {
+      font-size: 1.8rem;
+      color: #333;
+      margin-bottom: 20px;
+      line-height: 1.3;
+    }
+
+    .sticker-container {
+      width: 180px;
+      height: 180px;
+      margin: 0 auto 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      animation: float 2.5s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(2deg); }
+    }
+
+    .btn-group {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 15px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background-color: var(--btn-purple);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      font-size: 1rem;
+      border-radius: 25px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: transform 0.2s, background-color 0.2s;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+    }
+
+    .btn:hover {
+      transform: scale(1.05);
+      background-color: #583a80;
+    }
+
+    .btn-secondary {
+      background-color: #95a5a6;
+    }
+
+    /* Special Secret Letter Button with Glowing Animation */
+    .secret-letter-btn {
+      background: linear-gradient(135deg, #ff6b8b, #ff8e53);
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      font-size: 1.05rem;
+      border-radius: 30px;
+      cursor: pointer;
+      font-weight: bold;
+      box-shadow: 0 5px 20px rgba(255, 107, 139, 0.4);
+      animation: pulseGlow 2s infinite;
+      transition: transform 0.2s;
+    }
+
+    .secret-letter-btn:hover {
+      transform: scale(1.08);
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 10px rgba(255, 107, 139, 0.5); }
+      50% { box-shadow: 0 0 20px rgba(255, 107, 139, 0.9); }
+    }
+
+    .bday-title {
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: #ff6b8b;
+      letter-spacing: 2px;
+      text-shadow: 2px 2px #ffe36d;
+      margin-bottom: 15px;
+    }
+
+    .photo-frame {
+      width: 240px;
+      height: 240px;
+      background: #f4eef8;
+      border: 8px solid #fff;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      margin: 0 auto 15px;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    /* --- SLIDESHOW MAGIC EFFECT --- */
+    .fade-zoom-effect {
+      animation: zoomFadeAnim 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+    }
+
+    @keyframes zoomFadeAnim {
+      0% {
+        opacity: 0;
+        transform: scale(0.85) translateY(10px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .slide-quote {
+      font-size: 1.1rem;
+      color: #555;
+      font-style: italic;
+      min-height: 50px;
+      padding: 0 10px;
+      margin-bottom: 10px;
+      animation: zoomFadeAnim 0.8s ease forwards;
+    }
+  </style>
+</head>
+<body>
+
+  <audio id="bg-music" src="Sakhiye (Telugu)_320(KoshalWorld.Com).mp3" loop></audio>
+
+  <button class="music-btn" id="music-toggle-btn" onclick="toggleMusic()">🎵 Play Music</button>
+
+  <div class="stars-container" id="stars"></div>
+
+  <div class="part1-container" id="part1">
+    <div class="quote-line line-1">“Some people walk into our lives...”</div>
+    <div class="quote-line line-2">“...and quietly become one of the most beautiful chapters.”</div>
+    
+    <div class="candle-countdown">
+      <span class="count-3">3... 🕯️</span>
+      <span class="count-2">2... 🎂</span>
+      <span class="count-1">1... Make a wish! ✨</span>
+    </div>
+
+    <button class="next-slide-btn" onclick="transitionToPart2()">Continue ✨</button>
+  </div>
+
+  <div class="part2-container" id="part2">
+    <div class="card-window">
+      
+      <div id="step-1">
+        <h2>Hey! I made something for you<br>do you wanna see it? 💖</h2>
+        <div class="sticker-container">
+          <svg viewBox="0 0 200 200" width="100%" height="100%">
+            <circle cx="100" cy="110" r="55" fill="#fff" stroke="#333" stroke-width="4"/>
+            <circle cx="60" cy="70" r="20" fill="#333"/>
+            <circle cx="140" cy="70" r="20" fill="#333"/>
+            <ellipse cx="80" cy="100" rx="12" ry="16" fill="#333" transform="rotate(-15 80 100)"/>
+            <ellipse cx="120" cy="100" rx="12" ry="16" fill="#333" transform="rotate(15 120 100)"/>
+            <circle cx="78" cy="97" r="4" fill="#fff"/>
+            <circle cx="122" cy="97" r="4" fill="#fff"/>
+            <ellipse cx="65" cy="118" rx="8" ry="5" fill="#ffb6c1"/>
+            <ellipse cx="135" cy="118" rx="8" ry="5" fill="#ffb6c1"/>
+            <ellipse cx="100" cy="112" rx="6" ry="4" fill="#333"/>
+            <path d="M 94 122 Q 100 128 106 122" stroke="#333" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <circle cx="75" cy="140" r="12" fill="#fff" stroke="#333" stroke-width="3"/>
+            <circle cx="125" cy="140" r="12" fill="#fff" stroke="#333" stroke-width="3"/>
+            <text x="145" y="65" font-size="28">💖</text>
+          </svg>
+        </div>
+        <div class="btn-group">
+          <button class="btn" onclick="goToStep('step-3')">Yes</button>
+          <button class="btn btn-secondary" onclick="goToStep('step-2')">No</button>
+        </div>
+      </div>
+
+    <!-- STEP 2: No Section (Angry Bear / Hmph) -->
+      <div id="step-2" class="hidden">
+        <h2>SERIOUSLY!? how dare you hmph 😤</h2>
+        <div class="sticker-container" style="overflow: hidden; border-radius: 50%;">
+          <img src="file:///C:/Users/hp/Desktop/sti2.web" alt="Sticker" style="width: 100%; height: 100%; object-fit: cover;">
+        </div>
+        <div class="btn-group">
+          <button class="btn" onclick="goToStep('step-1')">Go back 🥺</button>
+        </div>
+      </div>
+
+     <!-- STEP 3: Yes Section (Happy Bear with Hearts) -->
+      <div id="step-3" class="hidden">
+        <h2>That's a good girl! ✨</h2>
+        <div class="sticker-container" style="overflow: hidden; border-radius: 50%;">
+          <img src="sti1.web" alt="Sticker" style="width: 100%; height: 100%; object-fit: cover;">
+        </div>
+        <div class="btn-group">
+          <button class="btn" onclick="goToStep('step-4')">Click 📸</button>
+        </div>
+      </div>
+
+      <div id="step-4" class="hidden">
+        <div class="bday-title">HAPPY BIRTHDAY! Darlinggg 🎂</div>
+        <div class="photo-frame">
+          <img src="WhatsApp Image 2026-08-31 at 7.53.41 PM.jpeg" alt="Bestie Photo" onerror="this.src='sti1.webp'">
+        </div>
+        <div class="btn-group">
+          <button class="btn" onclick="goToStep('step-5')">Memories Slide ✨</button>
+        </div>
+      </div>
+
+      <div id="step-5" class="hidden">
+        <h2 id="slide-title" style="font-size: 1.4rem; margin-bottom: 10px;">Memory #1 💕</h2>
+        <div class="photo-frame">
+          <img id="slideshow-img" class="fade-zoom-effect" src="" alt="Memory">
+        </div>
+        <div class="slide-quote fade-zoom-effect" id="slide-quote">“Quote goes here”</div>
+        
+        <div class="btn-group" id="slideshow-controls">
+          <button class="btn btn-secondary" onclick="manualPrevSlide()">Prev</button>
+          <button class="btn" onclick="manualNextSlide()">Next 💖</button>
+        </div>
+
+        <div id="secret-btn-container" class="hidden" style="margin-top: 15px; display: flex; flex-direction: column; align-items: center; gap: 10px;">
+          <img src="https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif" alt="Love Letter" style="width: 80px; height: 80px; object-fit: contain;">
+          <button class="secret-letter-btn" onclick="goToStep('step-6')">💌 Click for Secret Letter ✨</button>
+        </div>
+      </div>
+
+      <div id="step-6" class="hidden">
+        <div class="bday-title" style="font-size: 1.5rem; margin-bottom: 10px;">Happy Birthday to my precious!! 🎂🎀❤️</div>
+        
+        <div style="font-size: 0.92rem; color: #444; font-style: italic; line-height: 1.5; max-height: 220px; overflow-y: auto; text-align: left; padding: 10px; background: #fdfcff; border-radius: 10px; border: 1px solid #eee; margin-bottom: 15px;">
+          <p style="margin-bottom: 8px;">I honestly feel so lucky to have you in my life. You’re not just my best friend, you’re someone who understands me, listens to my nonsense, makes me laugh, and stays beside me through everything. 🥹🫂</p>
+          <p style="margin-bottom: 8px;">Thank you for all the beautiful memories, the silly conversations, the laughs, and even the little fights. 😂❤️ I may not say it often, but you truly mean so much to me.</p>
+          <p style="margin-bottom: 8px;">No matter how much life changes, I hope our friendship always stays the same. I want to make a thousand more memories with you and someday look back at them and laugh together. 🫶🏻</p>
+          <p style="margin-bottom: 8px;">I am missing you more thallii..I tried really hard to make your brday more spcll unfortunately everything gone collapsed 🥺🫂...</p>
+          <p style="margin-bottom: 8px;">I hope I will be there on your brdayy butt it was not happened..</p>
+          <p style="margin-bottom: 8px;">Missing youhh more, sending a lots of lovee my darling♥️🫶🏻</p>
+          <p style="font-weight: bold; color: #ff6b8b;">Happy Birthday once again, my favourite gurll! 🎂💗<br>Love you always bangaruu! 🫂✨</p>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn" onclick="goToStep('step-1')">Replay From Start 🔄</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // Music Toggle & Autoplay Trigger Logic
+    const music = document.getElementById('bg-music');
+    const musicBtn = document.getElementById('music-toggle-btn');
+    let isPlaying = false;
+
+    // Set the starting point of the song to 12 seconds (0:12)
+    music.currentTime = 12;
+
+    function toggleMusic() {
+      if (isPlaying) {
+        music.pause();
+        musicBtn.innerText = "🎵 Play Music";
+        isPlaying = false;
+      } else {
+        music.play().then(() => {
+          musicBtn.innerText = "🔇 Pause Music";
+          isPlaying = true;
+        }).catch(err => {
+          console.log("Audio play blocked or file missing:", err);
+        });
+      }
+    }
+
+    // Try to auto-play music on the first click anywhere on the page
+    document.body.addEventListener('click', function startAudioOnFirstClick() {
+      if (!isPlaying) {
+        music.play().then(() => {
+          musicBtn.innerText = "🔇 Pause Music";
+          isPlaying = true;
+        }).catch(() => {});
+      }
+    }, { once: true });
+
+    // Generate Stars
+    const starsContainer = document.getElementById('stars');
+    for (let i = 0; i < 150; i++) {
+      const star = document.createElement('div');
+      star.classList.add('star');
+      star.style.left = `${Math.random() * 100}%`;
+      star.style.top = `${Math.random() * 100}%`;
+      const size = Math.random() * 3 + 1;
+      star.style.width = `${size}px`;
+      star.style.height = `${size}px`;
+      star.style.animationDuration = `${Math.random() * 3 + 2}s`;
+      star.style.animationDelay = `${Math.random() * 3}s`;
+      starsContainer.appendChild(star);
+    }
+
+    // Transition from Part 1 to Part 2
+    function transitionToPart2() {
+      const part1 = document.getElementById('part1');
+      const part2 = document.getElementById('part2');
+
+      part1.style.opacity = '0';
+      setTimeout(() => {
+        part1.style.display = 'none';
+        
+        document.body.style.backgroundColor = 'var(--purple-bg)';
+        document.body.style.backgroundImage = `
+          radial-gradient(var(--yellow-star) 15%, transparent 16%),
+          radial-gradient(var(--yellow-star) 15%, transparent 16%)`;
+        document.body.style.backgroundSize = '60px 60px';
+        document.body.style.backgroundPosition = '0 0, 30px 30px';
+        starsContainer.style.opacity = '0';
+
+        part2.style.display = 'flex';
+        setTimeout(() => {
+          part2.style.opacity = '1';
+        }, 50);
+      }, 1000);
+    }
+
+    // Part 2 Step Switcher
+    let slideInterval = null;
+
+    function goToStep(stepId) {
+      document.getElementById('step-1').classList.add('hidden');
+      document.getElementById('step-2').classList.add('hidden');
+      document.getElementById('step-3').classList.add('hidden');
+      document.getElementById('step-4').classList.add('hidden');
+      document.getElementById('step-5').classList.add('hidden');
+      document.getElementById('step-6').classList.add('hidden');
+
+      if (slideInterval) {
+        clearInterval(slideInterval);
+      }
+
+      document.getElementById(stepId).classList.remove('hidden');
+
+      if (stepId === 'step-5') {
+        currentSlideIndex = 0;
+        updateSlide();
+        slideInterval = setInterval(nextSlide, 3500);
+      }
+    }
+
+    // --- SLIDESHOW DATA & LOGIC ---
+    const slideshowData = [
+      { img: "img1.jpeg", quote: "“You bring sunshine into every single room you enter! ☀️”" },
+      { img: "img2.jpeg", quote: "“My absolute favorite person to do absolutely nothing with. 🛋️💕”" },
+      { img: "img3.jpeg", quote: "“Partners in crime since day one! No going back now. 🦹‍♀️”" },
+      { img: "img4.jpeg", quote: "“Look at this cutie... and you're in the photo too! 😉😂”" },
+      { img: "img5.jpeg", quote: "“Thank you for always laughing at my terrible jokes. 🤭”" },
+      { img: "img6.jpeg", quote: "“The world is so much brighter and funnier with you around. ✨”" },
+      { img: "img7.jpeg", quote: "“Core memory unlocked: Uncontrollable laughing fits! 💫”" },
+      { img: "img8.jpeg", quote: "“No matter how crazy life gets, I know I've got you. 🌸”" },
+      { img: "img9.jpeg", quote: "“A true blessing wrapped up in pure chaos. Love you! 🥰”" },
+      { img: "img10.jpeg", quote: "“Making the best kind of memories with my favorite human. 🥂”" },
+      { img: "img11.jpeg", quote: "“Happy Birthday to my forever best friend! Here's to a million more. 💖🎂”" }
+    ];
+
+    let currentSlideIndex = 0;
+
+    function updateSlide() {
+      const imgElement = document.getElementById('slideshow-img');
+      const quoteElement = document.getElementById('slide-quote');
+      const secretBtnContainer = document.getElementById('secret-btn-container');
+      const slideshowControls = document.getElementById('slideshow-controls');
+
+      imgElement.classList.remove('fade-zoom-effect');
+      quoteElement.classList.remove('fade-zoom-effect');
+
+      const slide = slideshowData[currentSlideIndex];
+      document.getElementById('slide-title').innerText = `Memory #${currentSlideIndex + 1} of ${slideshowData.length} 📸`;
+      imgElement.src = slide.img;
+      quoteElement.innerText = slide.quote;
+
+      // Check if it's the last slide (Memory #11)
+      if (currentSlideIndex === slideshowData.length - 1) {
+        if (slideInterval) {
+          clearInterval(slideInterval); // Stop automatic timer so she can read and click the secret button
+        }
+        slideshowControls.classList.add('hidden');
+        secretBtnContainer.classList.remove('hidden');
+      } else {
+        slideshowControls.classList.remove('hidden');
+        secretBtnContainer.classList.add('hidden');
+      }
+
+      void imgElement.offsetWidth;
+      void quoteElement.offsetWidth;
+
+      imgElement.classList.add('fade-zoom-effect');
+      quoteElement.classList.add('fade-zoom-effect');
+    }
+
+    function nextSlide() {
+      currentSlideIndex++;
+      if (currentSlideIndex >= slideshowData.length) {
+        currentSlideIndex = slideshowData.length - 1; // Stay on last slide
+      }
+      updateSlide();
+    }
+
+    function manualNextSlide() {
+      clearInterval(slideInterval);
+      nextSlide();
+    }
+
+    function manualPrevSlide() {
+      clearInterval(slideInterval);
+      currentSlideIndex--;
+      if (currentSlideIndex < 0) {
+        currentSlideIndex = slideshowData.length - 1;
+      }
+      updateSlide();
+      slideInterval = setInterval(nextSlide, 3500);
+    }
+  </script>
+
+</body>
+</html>
